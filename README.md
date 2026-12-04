@@ -118,6 +118,7 @@ eval/                   evaluate.py (strict+graded+citation+BERTScore),
                         judge.py, aggregate_runs.py, results/ (3 runs + v1 archive),
                         RESULTS.md, FROZEN_CONFIG.md, ingestion_costs.md
 api/app.py              FastAPI: POST /compare (live 3-pipeline), GET /results
+dashboard/              React dashboard (Vite)
 ```
 
 ## Setup
@@ -180,18 +181,17 @@ the TigerGraph workspace was asleep. The same server provides the API:
 
 ## React dashboard
 
-The dashboard is a separate repo:
-[graphrag-dashboard](https://github.com/Yash11778/graphrag-dashboard) (Vite + React).
-It shows live comparisons and the official benchmark. With the app above running:
+The dashboard (Vite + React) is in [dashboard/](dashboard/). It shows live comparisons and
+the official benchmark. With the app above running, in a second terminal:
 
 ```bash
-git clone https://github.com/Yash11778/graphrag-dashboard.git
-cd graphrag-dashboard
-npm install
-VITE_API_BASE=http://127.0.0.1:7860 npm run dev     # http://localhost:5173
+cd dashboard
+npm install        # first time only
+npm run dev        # http://localhost:5173
 ```
 
-In PowerShell, run `$env:VITE_API_BASE="http://127.0.0.1:7860"` first, then `npm run dev`.
+To deploy it (e.g. on Vercel), set the project's root directory to `dashboard` and the
+`VITE_API_BASE` environment variable to your backend's public URL.
 
 ## Run the benchmark
 

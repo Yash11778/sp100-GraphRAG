@@ -200,7 +200,8 @@ def kwsearch(keyword: str, form: str = "", limit: int = 40, ticker: str = "") ->
         at = h.get("attributes", {})
         text = at.get("text", "")
         i = text.lower().find(keyword.lower())
-        lo = max(0, i - 130); hi = min(len(text), i + len(keyword) + 130)
+        lo = max(0, i - 130)
+        hi = min(len(text), i + len(keyword) + 130)
         rows.append({"ticker": at.get("ticker"), "chunk_id": h.get("v_id"),
                      "form": at.get("form"), "snippet": text[lo:hi].strip(),
                      "text": text})

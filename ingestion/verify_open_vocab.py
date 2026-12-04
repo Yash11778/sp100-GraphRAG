@@ -85,8 +85,8 @@ def build_propernoun_test(texts: dict):
             (upper if w[0].isupper() else lower)[w.lower()] += 1
 
     def is_proper(tok: str) -> bool:
-        l = tok.lower()
-        return upper[l] >= MIN_CAPS and lower[l] <= upper[l] * MAX_LOWER_RATIO
+        word = tok.lower()
+        return upper[word] >= MIN_CAPS and lower[word] <= upper[word] * MAX_LOWER_RATIO
 
     return is_proper
 

@@ -17,3 +17,6 @@ data/parsed/*
 
 # Docs are not part of the service.
 docs/
+
+# React dashboard: deployed separately, not needed by the backend image.
+dashboard/

@@ -6,7 +6,7 @@ viva preparation. Timings are per-question.*
 
 ---
 
-# PART 1 — THE PROBLEM 
+# PART 1 — THE PROBLEM
 
 ### Q1. What problem are we actually solving? ·
 
@@ -22,7 +22,7 @@ happens.
 
 ---
 
-### Q2. What data are we working with? · 
+### Q2. What data are we working with? ·
 
 **A.** **400 SEC filings from 100 companies — 20 million tokens.**
 Per company: one annual report (10-K), one proxy statement (DEF 14A), and two
@@ -33,7 +33,7 @@ short event notices — which is exactly why a typed graph pays off.
 
 ---
 
-### Q3. Why does standard vector RAG fail here? · 
+### Q3. Why does standard vector RAG fail here? ·
 
 **A.** RAG embeds your question and fetches the 8 most similar chunks. That works
 when the answer sits in one paragraph. It structurally fails on three shapes —
@@ -50,9 +50,9 @@ precise. **It pays more to do less.**
 
 ---
 
-# PART 2 — THE SOLUTION 
+# PART 2 — THE SOLUTION
 
-### Q4. So what did we build instead? · 
+### Q4. So what did we build instead? ·
 
 **A.** We stopped searching for text and started **traversing structure**.
 
@@ -64,7 +64,7 @@ Four layers:
 
 ---
 
-### Q5. Why is the router deterministic instead of an LLM? · 
+### Q5. Why is the router deterministic instead of an LLM? ·
 
 **A.** Three reasons: it costs **zero tokens**, it's instant, and it's **fully
 reproducible** — you can read exactly which rule fired for any question.
@@ -74,7 +74,7 @@ deterministic and auditable.
 
 ---
 
-### Q6. What does the knowledge graph look like? · 
+### Q6. What does the knowledge graph look like? ·
 
 **A.** **9 node types, 12 edge types, about 174,000 edges.**
 
@@ -87,7 +87,7 @@ a full corpus scan.
 
 ---
 
-### Q7. Can you show the whole idea in one question? ⭐ · 
+### Q7. Can you show the whole idea in one question? ⭐ ·
 
 **A.** *"The company that authorized a \$4.1 billion buyback — who is its auditor?"*
 
@@ -113,9 +113,9 @@ accuracy mechanism and the efficiency mechanism at the same time.
 
 ---
 
-# PART 3 — THE EVIDENCE 
+# PART 3 — THE EVIDENCE
 
-### Q8. How did we make the comparison fair? · 
+### Q8. How did we make the comparison fair? ·
 
 **A.** Same corpus, same 50 questions, same 86,552 chunks, same embedding model,
 same generator, same blind judge with the same rubric.
@@ -124,7 +124,7 @@ same generator, same blind judge with the same rubric.
 
 ---
 
-### Q9. What are the results? · 
+### Q9. What are the results? ·
 
 **A.**
 
@@ -143,7 +143,7 @@ Three things to notice:
 
 ---
 
-### Q10. Where exactly does the graph win? · 
+### Q10. Where exactly does the graph win? ·
 
 **A.**
 
@@ -162,7 +162,7 @@ there.
 
 ---
 
-### Q11. How do we know it's the graph and not just good engineering? · 
+### Q11. How do we know it's the graph and not just good engineering? ·
 
 **A.** We turned the graph off and ran it again.
 
@@ -179,8 +179,8 @@ isn't decoration on top of RAG — it's the mechanism.**
 
 ---
 
-# PART 4 — THE DISCLOSURE 
-### Q12. Did we audit our own work? · 
+# PART 4 — THE DISCLOSURE
+### Q12. Did we audit our own work? ·
 
 **A.** Yes — the way we expected a hostile reviewer to. **We found five things.
 Four count against us.** Here's the biggest.
@@ -192,7 +192,7 @@ claimed it didn't happen. We retracted that claim.
 
 ---
 
-### Q13. So what's the honest number? · 
+### Q13. So what's the honest number? ·
 
 **A.** We don't report one number. We report every cut:
 
@@ -209,7 +209,7 @@ the harshest cut we're 2.7× the baseline at 24% fewer tokens.
 
 ---
 
-### Q14. What else did the audit find? · 
+### Q14. What else did the audit find? ·
 
 **A.** Two more worth naming:
 
@@ -224,9 +224,9 @@ re-run to erase it.**
 
 ---
 
-# PART 5 — WHY IT MATTERS 
+# PART 5 — WHY IT MATTERS
 
-### Q15. Why does this matter commercially? · 
+### Q15. Why does this matter commercially? ·
 
 **A.** Three reasons:
 
@@ -243,7 +243,7 @@ must pay back before any saving counts. **We hide nothing.**
 
 ---
 
-### Q16. Who would actually use this? · 
+### Q16. Who would actually use this? ·
 
 **A.** Anyone who needs **relational, cited answers over a private document
 corpus** where a wrong or unsourced answer is expensive: financial analysts,
@@ -252,7 +252,7 @@ knowledge bases.
 
 ---
 
-### Q17. What's the one-line takeaway? · 
+### Q17. What's the one-line takeaway? ·
 
 **A.** **The traversal is the context optimization.** The graph returns the answer,
 not evidence to sift — which is why accuracy and savings arrive *together* instead

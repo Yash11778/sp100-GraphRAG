@@ -65,7 +65,6 @@ def _embed(text: str):
 def _person_names(question: str) -> list[str]:
     """Capitalized 2-4 token sequences that plausibly name a person, excluding
     company names and stop words. Handles 'F. William McNabb III', 'John Ternus'."""
-    comps = {c.lower() for c in re.findall(r"[A-Za-z][\w.&\- ]+", question)}
     # token = capitalized word, allowing camel-case surnames (McNabb, DiMartino)
     _tok = r"[A-Z][a-z]+(?:[A-Z][a-z]+)?"
     cands = re.findall(
@@ -133,8 +132,10 @@ def _route(question: str):
     firm = rz.detect_firm(question)
     sector = rz.detect_sector(question)
     comps = rz.detect_companies(question)
-    R = lambda ev, path, tk, mode: {"evidence": ev if isinstance(ev, list) else [ev],
-                                    "path": path, "tickers": tk, "mode": mode}
+
+    def R(ev, path, tk, mode):
+        return {"evidence": ev if isinstance(ev, list) else [ev],
+                "path": path, "tickers": tk, "mode": mode}
 
     # -- Big-Four audit counts --
     if ("how many" in q or "each" in q) and ("big four" in q or "audit" in q):
@@ -458,7 +459,8 @@ def _vector_evidence(question: str, scope: list[str], k: int,
             for t in scope[:4]:
                 lst = by_t.get(t, [])
                 if i < len(lst):
-                    merged.append(lst[i]); added = True
+                    merged.append(lst[i])
+                    added = True
             if not added:
                 break
             i += 1

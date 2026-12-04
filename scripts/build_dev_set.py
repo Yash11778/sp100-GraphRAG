@@ -8,7 +8,6 @@ frozen configs are then evaluated on eval_questions.json.
     python scripts/build_dev_set.py
 """
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -27,7 +26,6 @@ def main() -> None:
     sector = {r["ticker"]: r["sector"] for r in index}
     auditor = json.loads((GCSV / "company_auditor.json").read_text())
     events = json.loads((GCSV / "events.json").read_text())
-    mentions = json.loads((GCSV / "mentions.json").read_text())
 
     # Reverse indexes
     by_auditor = defaultdict(list)
