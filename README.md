@@ -166,32 +166,38 @@ are not all in git; the scripts in `ingestion/` build them from the raw filings.
 > The published results were measured on an earlier workspace. Its search queries were
 > not saved in the repo; `install_queries.py` is a rewrite, so new scores may differ.
 
-## Run the app
+## Run with Docker
+
+One container serves the React dashboard and the API. With `.env` filled in:
 
 ```bash
-.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 7860
+docker compose up --build
 ```
 
-Open <http://127.0.0.1:7860/ui>. The first GraphRAG question can take a minute or two if
-the TigerGraph workspace was asleep. The same server provides the API:
+Open <http://localhost:7860>. Secrets are read from `.env` when the container starts and are
+never copied into the image. The first GraphRAG question can take a minute or two if the
+TigerGraph workspace was asleep.
 
 - `POST /compare` — runs all three pipelines live on any question
 - `GET /results` — official frozen-config benchmark (3 runs + ablations)
 - `GET /health` — readiness check
 
-## React dashboard
+## Deploy
 
-The dashboard (Vite + React) is in [dashboard/](dashboard/). It shows live comparisons and
-the official benchmark. With the app above running, in a second terminal:
+Any host that builds a `Dockerfile` works (Railway, Cloud Run, Render). Set `TG_HOST`,
+`TG_SECRET`, `TG_GRAPH`, `GEMINI_API_KEY` and `GEMINI_MODEL` in the host's environment
+variables. The dashboard is included, so it needs no separate hosting.
+
+## Run without Docker
 
 ```bash
-cd dashboard
-npm install        # first time only
-npm run dev        # http://localhost:5173
+cd dashboard && npm install && npm run build && cd ..     # once, and after dashboard edits
+.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 7860
 ```
 
-To deploy it (e.g. on Vercel), set the project's root directory to `dashboard` and the
-`VITE_API_BASE` environment variable to your backend's public URL.
+Open <http://localhost:7860> for the dashboard, or `/ui` for the simpler Gradio page. While
+editing the dashboard, run `npm run dev` in [dashboard/](dashboard/) for live reload at
+<http://localhost:5173>.
 
 ## Run the benchmark
 

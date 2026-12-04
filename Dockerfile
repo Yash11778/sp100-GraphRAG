@@ -1,8 +1,18 @@
+# One image for everything: the React dashboard at / and the API next to it.
+# Run locally with `docker compose up --build`, then open http://localhost:7860.
+#
 # Serves the FastAPI app (api/app.py) directly -- no Gradio wrapper needed.
 # Originally written for HF Spaces' Docker SDK (now a paid tier there); works
 # unmodified on any container platform that runs a Dockerfile, e.g. Railway,
 # Cloud Run, Render. Python 3.12 matches the pinned requirements and the
 # Spaces metadata in README.md.
+FROM node:20-slim AS dashboard
+WORKDIR /dashboard
+COPY dashboard/package.json dashboard/package-lock.json ./
+RUN npm ci --no-fund --no-audit
+COPY dashboard/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 # Runtime libs: libgomp1 is needed by faiss-cpu / torch (OpenMP).
@@ -23,9 +33,11 @@ ENV HOME=/home/user \
 WORKDIR /app
 
 COPY --chown=user requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# The CPU-only torch build saves several GB; nothing here uses a GPU.
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 
 COPY --chown=user . .
+COPY --chown=user --from=dashboard /dashboard/dist ./dashboard/dist
 
 USER user
 EXPOSE 7860

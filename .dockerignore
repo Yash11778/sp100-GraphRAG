@@ -5,7 +5,9 @@
 **/__pycache__/
 *.pyc
 *.log
-.env
+# Secrets never go into the image; pass them when the container starts.
+**/.env
+**/.env.*
 
 # Raw corpus + ingestion-only artifacts (only needed to BUILD the graph/index,
 # not to serve queries). _index.json under data/parsed IS needed and is tracked.
@@ -18,5 +20,9 @@ data/parsed/*
 # Docs are not part of the service.
 docs/
 
-# React dashboard: deployed separately, not needed by the backend image.
-dashboard/
+# Only used to load TigerGraph, not to serve queries.
+data/chunks/embeddings.npy
+
+# The dashboard is built inside the image.
+dashboard/node_modules/
+dashboard/dist/

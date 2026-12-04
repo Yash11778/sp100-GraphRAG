@@ -20,7 +20,8 @@ os.chdir(ROOT)
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import JSONResponse  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 from pipelines.pipeline1_llm import pipeline1  # noqa: E402
@@ -37,6 +38,12 @@ _pipeline_executor = ThreadPoolExecutor(max_workers=3)
 _eval_executor = ThreadPoolExecutor(max_workers=4)
 
 RESULTS_DIR = ROOT / "eval" / "results"
+
+# Built React dashboard (`npm run build`). Served from here when it exists, so the
+# dashboard and API share one address and need no separate hosting.
+DASHBOARD_DIR = ROOT / "dashboard" / "dist"
+if (DASHBOARD_DIR / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=DASHBOARD_DIR / "assets"), name="assets")
 
 
 class QueryRequest(BaseModel):
@@ -299,7 +306,10 @@ def _integrity(df, runs) -> dict:
 
 @app.get("/")
 def root():
-    """Short status message."""
+    """The dashboard if it has been built, otherwise a short status message."""
+    index = DASHBOARD_DIR / "index.html"
+    if index.is_file():
+        return FileResponse(index)
     return {"status": "ok", "message": "Round 3 GraphRAG API — POST /compare, GET /results"}
 
 
