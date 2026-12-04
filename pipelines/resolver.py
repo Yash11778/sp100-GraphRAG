@@ -11,6 +11,7 @@ _ROOT = Path(__file__).parent.parent
 
 
 def _load_index() -> list[dict]:
+    """Load the metadata of all parsed filings; empty if not built yet."""
     index_path = _ROOT / "data/parsed/_index.json"
     try:
         return json.loads(index_path.read_text())
@@ -41,6 +42,7 @@ _SUFFIX = re.compile(
 
 
 def _short(name: str) -> str:
+    """Simplify a company name for matching: no legal suffix or punctuation, lower case."""
     s = _SUFFIX.sub(" ", name)
     s = re.sub(r"[^\w\s]", " ", s)
     return re.sub(r"\s+", " ", s).strip().lower()
@@ -94,6 +96,7 @@ def detect_companies(question: str) -> list[str]:
 
 
 def detect_firm(question: str) -> str | None:
+    """Return the audit firm named in the question, if any."""
     q = question.lower()
     for k, v in FIRM_ALIASES.items():
         if k in q:
@@ -102,6 +105,7 @@ def detect_firm(question: str) -> str | None:
 
 
 def detect_sector(question: str) -> str | None:
+    """Return the sector named in the question, if any."""
     q = question.lower()
     for k, v in SECTOR_ALIASES.items():
         if k in q:

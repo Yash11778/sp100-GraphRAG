@@ -31,6 +31,7 @@ def _tickers(result_json: dict, key: str = "R") -> list[str]:
 
 
 def _run(gsql_body: str) -> dict:
+    """Run an interpreted GSQL query on the sp100 graph and return its JSON."""
     import json
     q = f"USE GRAPH sp100\nINTERPRET QUERY () FOR GRAPH sp100 {{\n{gsql_body}\n}}"
     out = tg.gsql(q)
@@ -41,18 +42,21 @@ def _run(gsql_body: str) -> dict:
 
 # --- Query builders ---------------------------------------------------------
 def companies_by_auditor(firm: str) -> list[str]:
+    """Tickers of companies audited by the firm."""
     return _tickers(_run(
         f'R = SELECT c FROM Company:c -(AUDITED_BY:e)-> AuditFirm:a WHERE a.name == "{firm}";'
         f'\n  PRINT R[R.ticker];'))
 
 
 def companies_by_entity(entity: str, edge: str) -> list[str]:
+    """Tickers of companies linked to the entity by the given edge type."""
     return _tickers(_run(
         f'R = SELECT c FROM Company:c -({edge}:e)-> Entity:x WHERE x.name == "{entity}";'
         f'\n  PRINT R[R.ticker];'))
 
 
 def companies_by_topic_and_sector(topic: str, sector: str) -> list[str]:
+    """Tickers of companies in the sector that mention the topic."""
     return _tickers(_run(
         f'R = SELECT c FROM Company:c -(MENTIONS_TOPIC:e)-> Topic:t '
         f'WHERE t.name == "{topic}" AND c.sector == "{sector}";'
@@ -60,6 +64,7 @@ def companies_by_topic_and_sector(topic: str, sector: str) -> list[str]:
 
 
 def companies_by_auditor_and_sector(firm: str, sector: str) -> list[str]:
+    """Tickers of companies in the sector audited by the firm."""
     return _tickers(_run(
         f'R = SELECT c FROM Company:c -(AUDITED_BY:e)-> AuditFirm:a '
         f'WHERE a.name == "{firm}" AND c.sector == "{sector}";'
@@ -67,6 +72,7 @@ def companies_by_auditor_and_sector(firm: str, sector: str) -> list[str]:
 
 
 def companies_by_entity_and_auditor(entity: str, edge: str, firm: str) -> list[str]:
+    """Tickers of companies linked to the entity and audited by the firm."""
     return _tickers(_run(
         f'S = SELECT c FROM Company:c -({edge}:e)-> Entity:x WHERE x.name == "{entity}";'
         f'\n  R = SELECT c FROM S:c -(AUDITED_BY:e2)-> AuditFirm:a WHERE a.name == "{firm}";'

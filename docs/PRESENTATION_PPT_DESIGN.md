@@ -350,6 +350,12 @@ a "Deadline" marker at the end. Clean flat style.
 > • Typed-Traversal Retrieval | • 0-Token Deterministic Router | • Token-Efficient
 > & Cited | • Generalizable GraphRAG
 
+**🌐 Deployed live:** dashboard on Vercel · API on Railway (Docker) · RAG index
+via Git LFS · TigerGraph Savanna as graph + vector + keyword store — the same
+audit-and-disclose discipline applied to the deployment gaps we hit (a
+gitignored index never reaching the build, credentials that don't travel with
+the code) as to the pipeline itself.
+
 **🎨 Napkin AI prompt (optional closing visual):**
 ```
 Create a simple 3-pillar summary graphic with icons: Pillar 1 "Accurate" (target

@@ -35,6 +35,7 @@ _load_error = ""
 
 
 def _is_lfs_pointer(path: Path) -> bool:
+    """True if the file is a Git LFS pointer rather than the real binary."""
     try:
         with open(path, "rb") as f:
             return f.read(len(_LFS_POINTER_PREFIX)) == _LFS_POINTER_PREFIX
@@ -43,6 +44,7 @@ def _is_lfs_pointer(path: Path) -> bool:
 
 
 def _ensure_real_file(path: Path) -> None:
+    """Download the real index file if it is missing or only an LFS pointer."""
     if path.exists() and path.stat().st_size > 1024 and not _is_lfs_pointer(path):
         return
     import requests
@@ -56,6 +58,7 @@ def _ensure_real_file(path: Path) -> None:
 
 
 def _load():
+    """Load the embedder, FAISS index and chunks once; failures are kept in _load_error."""
     global _embedder, _index, _chunks, _client, _load_error
     if _index is not None:
         return
@@ -82,6 +85,7 @@ def _load():
 
 
 def _embed(text: str):
+    """Embed text as a normalised 1 x 384 vector for the FAISS search."""
     import numpy as np
     emb = list(_embedder.embed([text]))[0]
     emb = np.array(emb, dtype=np.float32).reshape(1, -1)
@@ -89,6 +93,7 @@ def _embed(text: str):
 
 
 def pipeline2(question: str, top_k: int = 8) -> dict:
+    """Retrieve the top_k most similar chunks and answer from them."""
     _load()
     if _load_error:
         res = make_result("basic_rag", f"Basic RAG unavailable: {_load_error}", 0, 0, 0.0)

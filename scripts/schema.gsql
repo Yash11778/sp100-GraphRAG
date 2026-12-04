@@ -62,7 +62,8 @@ CREATE SCHEMA_CHANGE JOB sp100_schema FOR GRAPH sp100 {
       event_type STRING,   // "dividend" | "buyback" | "leadership" | "restructuring"
       value STRING,        // e.g. "$1.47/share", "$25B"
       event_date STRING,
-      summary STRING
+      summary STRING,
+      declared BOOL DEFAULT "true"   // dividend declared vs. only announced
   ) WITH primary_id_as_attribute="true";
 
   // Retrieval unit: a text chunk of a document, with its embedding vector.

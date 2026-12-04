@@ -40,6 +40,7 @@ def score_firm(text: str, firm: str) -> int:
 
 
 def extract_auditor(text: str) -> str | None:
+    """Return the best-scoring audit firm in the text, or None."""
     scores = {}
     for firm in AUDIT_FIRMS:
         s = score_firm(text, firm)

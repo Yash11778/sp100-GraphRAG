@@ -22,6 +22,7 @@ GCSV = ROOT / "data" / "graph_csv"
 
 
 def v(value):
+    """Wrap a value in the format TigerGraph's upsert API expects."""
     return {"value": value}
 
 
@@ -68,6 +69,7 @@ def main() -> None:
         vertices["Event"][e["event_id"]] = {
             "event_type": v(e["event_type"]), "value": v(e["value"]),
             "event_date": v(e["filing_date"]), "summary": v(e["summary"][:512]),
+            "declared": v(e.get("declared", True)),
         }
         add_doc_edge(e["doc_id"], "REPORTS_EVENT", "Event", e["event_id"])
 

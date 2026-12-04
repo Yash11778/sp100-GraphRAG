@@ -27,6 +27,7 @@ GRAPH = _ENV.get("TG_GRAPH", "sp100")
 
 
 def _require_creds() -> None:
+    """Raise a readable error if the TigerGraph settings are missing."""
     missing = [n for n, v in (("TG_HOST", HOST), ("TG_SECRET", SECRET)) if not v]
     if missing:
         raise RuntimeError(
@@ -39,6 +40,7 @@ _token_cache: dict = {}
 
 
 def _is_suspended(text: str) -> bool:
+    """True if the response says the workspace is suspended and cannot auto-start."""
     t = (text or "").lower()
     return "auto start is not enabled" in t or "failed to start workspace" in t
 
@@ -77,6 +79,7 @@ def token(graph: str | None = None, _retries: int = 6) -> str:
 
 
 def invalidate_token(graph: str | None = None) -> None:
+    """Forget the cached token so the next call logs in again."""
     _token_cache.pop(graph or "__global__", None)
 
 
@@ -105,6 +108,7 @@ def restpp(path: str, method: str = "GET", graph: str | None = None, **kw) -> re
 
 
 def graphs() -> list[str]:
+    """List the graph names on the server."""
     import re
     out = gsql("SHOW GRAPH *")
     return re.findall(r"Graph (\w+)\(", out)

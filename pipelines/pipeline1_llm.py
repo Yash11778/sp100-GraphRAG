@@ -1,3 +1,4 @@
+"""Pipeline 1 — LLM-only baseline: the model answers from memory, with no retrieval."""
 import time
 
 from pipelines.utils import count_tokens, gemini_generate, make_result, setup_gemini
@@ -6,6 +7,7 @@ _client = None
 
 
 def _get_client():
+    """Create the Gemini client on first use, then reuse it."""
     global _client
     if _client is None:
         _client = setup_gemini()
@@ -13,6 +15,7 @@ def _get_client():
 
 
 def pipeline1(question: str) -> dict:
+    """Answer the question with the LLM alone and return the answer with its token usage."""
     client = _get_client()
     prompt = (
         "You are an expert assistant with deep, accurate knowledge across all domains. "

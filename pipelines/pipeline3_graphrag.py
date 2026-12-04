@@ -52,6 +52,7 @@ _NAME_STOP = {
 
 
 def _embed(text: str):
+    """Embed text as a normalised vector for TigerGraph vector search."""
     global _embedder
     if _embedder is None:
         from fastembed import TextEmbedding
@@ -110,11 +111,13 @@ def _find_amount(q: str) -> str | None:
 
 
 def _find_date_phrase(q: str) -> str | None:
+    """Return the first date like 'April 30, 2026' in the question, if any."""
     m = re.search(rf"\b({'|'.join(_MONTHS)})\s+(\d{{1,2}}),\s+(\d{{4}})", q)
     return f"{m.group(1)} {m.group(2)}, {m.group(3)}" if m else None
 
 
 def _second_hop_kind(q: str) -> str:
+    """Choose the second hop: the company's auditor, or a vector search."""
     if "audit" in q or "accounting firm" in q:
         return "auditor"
     return "vector"
@@ -125,6 +128,7 @@ def _second_hop_kind(q: str) -> str:
 # Returns dict(evidence=[..], path=str, tickers=[..], mode="exact"|"bridge"|None)
 # ---------------------------------------------------------------------------
 def _route(question: str):
+    """Match the question to a graph traversal, without using any LLM tokens."""
     q = question.lower()
     firm = rz.detect_firm(question)
     sector = rz.detect_sector(question)
@@ -401,6 +405,7 @@ def _numeric_evidence(question: str, tickers: list[str]) -> tuple[list, list]:
 
 
 def _form_prior(q: str) -> str | None:
+    """Guess which filing type (10-K, DEF14A or 8-K) is likely to hold the answer."""
     ql = q.lower()
     if any(w in ql for w in ("net sales", "revenue", "net income", "r&d",
                              "research and development", "fiscal year",
@@ -472,6 +477,7 @@ def _vector_evidence(question: str, scope: list[str], k: int,
 
 
 def _get_client():
+    """Create the Gemini client on first use, then reuse it."""
     global _client
     if _client is None:
         _client = setup_gemini()

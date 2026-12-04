@@ -97,7 +97,7 @@ question ──► deterministic router (0 LLM tokens)                   │
 ```
 
 - **Graph schema**: Company, Sector, AuditFirm, Document, Event(declared),
-  Chunk(+emb vector), Entity, Topic, Person; 12 edge types ([schema/schema.gsql](schema/schema.gsql))
+  Chunk(+emb vector), Entity, Topic, Person; 12 edge types ([scripts/schema.gsql](scripts/schema.gsql))
 - **Same embedding model both retrieval pipelines**: all-MiniLM-L6-v2 (384-d);
   RAG uses FAISS, GraphRAG uses Savanna HNSW over the same 86,552 chunks
 - **Ingestion = 0 LLM tokens** (deterministic extraction + local embeddings):
@@ -109,8 +109,8 @@ question ──► deterministic router (0 LLM tokens)                   │
 config.py               paths + canonical names
 ingestion/              parse_filings, extract_auditor, extract_events(declared),
                         extract_mentions, build_chunks — all deterministic
-schema/schema.gsql      graph DDL (vector attr + kwsearch/vsearch installed at setup)
-scripts/                setup_schema, load_core, load_mentions, load_chunks,
+scripts/                schema.gsql (graph DDL), setup_schema, install_queries,
+                        load_core, load_mentions, load_chunks,
                         validate_graph_queries, tg.py (REST client)
 pipelines/              pipeline1_llm, pipeline2_rag, pipeline3_graphrag,
                         graph_queries (traversal layer), resolver, utils
@@ -122,58 +122,88 @@ api/app.py              FastAPI: POST /compare (live 3-pipeline), GET /results
 
 ## Setup
 
+Commands below are for Linux/macOS. On Windows, use `.venv\Scripts\python.exe` in
+place of `.venv/bin/python`, and run `$env:PYTHONUTF8=1` first in PowerShell.
+
+**1. Install**
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env    # fill TG_HOST / TG_SECRET / TG_GRAPH / GEMINI_API_KEY
+cp .env.example .env
+```
 
+**2. Connect TigerGraph Savanna**
+
+In [tgcloud.io](https://tgcloud.io), copy your workspace URL, then create a secret under
+**Database Secrets → Create Secret** (an API key will not work). Fill in `.env`:
+
+| Setting | Value |
+|---|---|
+| `TG_HOST` | Workspace URL, e.g. `https://tg-….i.tgcloud.io` |
+| `TG_SECRET` | The database secret |
+| `TG_GRAPH` | `sp100` |
+| `GEMINI_API_KEY` | Gemini key (`GEMINI_API_KEY_2`, `_3` are optional fallbacks) |
+| `GEMINI_MODEL` | `gemini-2.5-flash` was used for the published results |
+
+Turn on **Auto-Resume** in the workspace's advanced settings so it wakes on request.
+
+**3. Build the graph** (in this order)
+
+```bash
 .venv/bin/python scripts/setup_schema.py      # graph + schema
-# add Chunk.emb vector attr + install kwsearch/vsearch/vsearch_scoped (see schema/)
+.venv/bin/python scripts/install_queries.py   # Chunk.emb vectors + search queries
 .venv/bin/python scripts/load_core.py         # companies/docs/events/auditors
 .venv/bin/python scripts/load_mentions.py     # entities/topics
 .venv/bin/python scripts/load_chunks.py       # 86,552 chunks + embeddings
 .venv/bin/python scripts/validate_graph_queries.py
 ```
 
-## Run the benchmark
+The loaders read `data/parsed`, `data/graph_csv` and `data/chunks/embeddings.npy`, which
+are not all in git; the scripts in `ingestion/` build them from the raw filings. After
+`load_chunks.py`, TigerGraph needs a minute or so to finish building the vector index.
+
+> The published results were measured on an earlier workspace. Its search queries were
+> not saved in the repo; `install_queries.py` is a rewrite, so new scores may differ.
+
+## Run the app
 
 ```bash
-.venv/bin/python eval/evaluate.py --dev            # 18-Q dev set (tuning only)
-.venv/bin/python eval/evaluate.py --run 1          # held-out 50, all 3 pipelines
-GR_ABLATION=no_graph .venv/bin/python eval/evaluate.py --pipelines graphrag --run 81
-.venv/bin/python eval/aggregate_runs.py eval/results/eval_run{1,2,3}.csv
+.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 7860
 ```
 
-## Run the app + dashboard
-
-**Backend** (from `round3-sp100/`):
-
-```bash
-.venv/bin/uvicorn api.app:app --host 0.0.0.0 --port 8000
-```
+Open <http://127.0.0.1:7860/ui>. The first GraphRAG question can take a minute or two if
+the TigerGraph workspace was asleep. The same server provides the API:
 
 - `POST /compare` — runs all three pipelines live on any question
 - `GET /results` — official frozen-config benchmark (3 runs + ablations)
 - `GET /health` — readiness check
 
-**Frontend** (from the dashboard folder, e.g. `~/graphrag-dashboard/`):
+## React dashboard
+
+The dashboard is a separate repo:
+[graphrag-dashboard](https://github.com/Yash11778/graphrag-dashboard) (Vite + React).
+It shows live comparisons and the official benchmark. With the app above running:
 
 ```bash
-npm install        # first time only
-npm run dev        # http://localhost:5173
+git clone https://github.com/Yash11778/graphrag-dashboard.git
+cd graphrag-dashboard
+npm install
+VITE_API_BASE=http://127.0.0.1:7860 npm run dev     # http://localhost:5173
 ```
 
-The Vite dev server proxies `/compare`, `/results`, `/health` to
-`http://localhost:8000` (see `vite.config.js`) — no env var needed. For a
-production build instead:
+In PowerShell, run `$env:VITE_API_BASE="http://127.0.0.1:7860"` first, then `npm run dev`.
+
+## Run the benchmark
+
+Runs 1–3 are the official results and `--run N` overwrites that run's file, so use a new
+number:
 
 ```bash
-VITE_API_BASE=http://localhost:8000 npm run build && npx vite preview
+.venv/bin/python eval/evaluate.py --dev --run 95   # 18-Q dev set (tuning only)
+.venv/bin/python eval/evaluate.py --run 4          # held-out 50, all 3 pipelines
+GR_ABLATION=no_graph .venv/bin/python eval/evaluate.py --pipelines graphrag --run 84
+.venv/bin/python eval/aggregate_runs.py eval/results/eval_run{1,2,3}.csv
 ```
-
-The dashboard runs any question through all three pipelines live (tokens,
-strict + graded + citation judges, BERTScore) and renders the official
-frozen-config benchmark — 3-run aggregate, tier breakdown, ablations, and the
-per-question table with failures — from `GET /results`.
 
 ## Experimental integrity
 

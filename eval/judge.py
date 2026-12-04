@@ -26,6 +26,7 @@ _bertscore_metric = None
 
 
 def _get_judge_client():
+    """Create the Hugging Face judge client on first use (needs HF_TOKEN)."""
     global _judge_client
     if _judge_client is None:
         from huggingface_hub import InferenceClient
@@ -55,11 +56,13 @@ Verdict (PASS or FAIL):"""
 
 
 def llm_judge(question: str, ground_truth: str, prediction: str) -> str:
+    """Return only the judge's verdict."""
     verdict, _ = llm_judge_with_source(question, ground_truth, prediction)
     return verdict
 
 
 def _judge_hf(prompt: str) -> str:
+    """Get a verdict from the Hugging Face judge model."""
     client = _get_judge_client()
     response = client.chat_completion(
         [{"role": "user", "content": prompt}],
@@ -70,6 +73,7 @@ def _judge_hf(prompt: str) -> str:
 
 
 def _judge_gemini(prompt: str) -> str:
+    """Get a verdict from Gemini."""
     from pipelines.utils import setup_gemini, gemini_generate
     client = setup_gemini()
     return gemini_generate(client, prompt, max_tokens=5).upper()

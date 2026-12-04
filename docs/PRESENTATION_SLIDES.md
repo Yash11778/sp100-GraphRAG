@@ -181,3 +181,17 @@ Graph result — FedEx (FDX)'s independent auditor: Ernst & Young LLP
 Demo: dashboard (live 3-pipeline compare + official benchmark + per-question table)
 
 *End on the live demo: run one Tier-C question, show the graph path and token bar.*
+
+---
+
+## Slide 15 — Live deployment (Vercel + Railway)
+- Frontend on **Vercel** (Vite/React dashboard), backend on **Railway**
+  (FastAPI, `Dockerfile`, `POST /compare` + `GET /results`)
+- Two hosting gaps we hit and fixed: the FAISS index (234 MB) was gitignored
+  for local dev, so Railway's git-based build never had it → **Git LFS** now
+  tracks `rag_index.faiss` + `chunks.pkl`; `.env` doesn't travel with the
+  code, so every credential is re-entered as a Railway variable
+- TigerGraph Savanna free-tier auto-suspend is a handled, expected state
+  (`graphrag_status: "tg_unavailable"`) — resume from the Savanna console
+
+*Even a research-grade pipeline needs ordinary deployment discipline — same rigor, different layer.*

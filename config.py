@@ -17,11 +17,7 @@ QA_DIR = DATA / "qa"                  # held-out EQ set + dev set
 # --- Corpus location --------------------------------------------------------
 # The raw SP100 dataset lives inside the repo folder (gitignored — not pushable).
 # Override with SP100_DATASET env var if the folder moves.
-DEFAULT_CORPUS = (
-    ROOT
-    / "sp100_dataset-20260717T162023Z-1-001"
-    / "sp100_dataset"
-)
+DEFAULT_CORPUS = DATA / "filings"
 CORPUS = Path(os.getenv("SP100_DATASET", str(DEFAULT_CORPUS)))
 MANIFEST = CORPUS / "manifest.csv"
 

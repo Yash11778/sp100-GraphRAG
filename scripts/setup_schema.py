@@ -4,8 +4,7 @@ Non-destructive: creates a NEW graph alongside the existing Transaction_Fraud /
 LegalGraph graphs; touches neither. Idempotent-ish: if sp100 already exists the
 CREATE GRAPH line errors harmlessly and we proceed to (re)apply the schema.
 
-The Chunk vector attribute is added separately at embedding-build time (once the
-exact Savanna vector DDL is confirmed against the live instance).
+The Chunk vector attribute and the search queries are added by install_queries.py.
 
     python scripts/setup_schema.py
 """
@@ -25,7 +24,7 @@ CREATE SCHEMA_CHANGE JOB sp100_init FOR GRAPH sp100 {
   ADD VERTEX Entity (PRIMARY_ID name STRING, kind STRING) WITH primary_id_as_attribute="true";
   ADD VERTEX Topic (PRIMARY_ID name STRING) WITH primary_id_as_attribute="true";
   ADD VERTEX Document (PRIMARY_ID doc_id STRING, ticker STRING, form STRING, filing_date STRING, accession STRING, source_url STRING) WITH primary_id_as_attribute="true";
-  ADD VERTEX Event (PRIMARY_ID event_id STRING, event_type STRING, value STRING, event_date STRING, summary STRING) WITH primary_id_as_attribute="true";
+  ADD VERTEX Event (PRIMARY_ID event_id STRING, event_type STRING, value STRING, event_date STRING, summary STRING, declared BOOL DEFAULT "true") WITH primary_id_as_attribute="true";
   ADD VERTEX Chunk (PRIMARY_ID chunk_id STRING, doc_id STRING, ticker STRING, form STRING, seq INT, text STRING) WITH primary_id_as_attribute="true";
 
   ADD DIRECTED EDGE IN_SECTOR (FROM Company, TO Sector);
