@@ -40,6 +40,7 @@ RESULTS_DIR = ROOT / "eval" / "results"
 
 
 class QueryRequest(BaseModel):
+    """Body of POST /compare; ground_truth is optional and enables judging."""
     question: str
     ground_truth: str = ""
 
@@ -133,6 +134,7 @@ def compare(req: QueryRequest):
 
 
 def _run_files():
+    """Paths of the three official evaluation runs."""
     return [RESULTS_DIR / f"eval_run{i}.csv" for i in (1, 2, 3)]
 
 
@@ -209,6 +211,7 @@ _RECOVERABLE = {"EQ23", "EQ26", "EQ30", "EQ31", "EQ38", "EQ39", "EQ42", "EQ43"}
 
 
 def _cut(df, drop: set, label: str, note: str) -> dict:
+    """Summarise the results after leaving out the questions in `drop`."""
     sub = df[~df.qid.isin(drop)]
     g = sub[sub.pipeline == "graphrag"]
     r = sub[sub.pipeline == "basic_rag"]
@@ -296,9 +299,11 @@ def _integrity(df, runs) -> dict:
 
 @app.get("/")
 def root():
+    """Short status message."""
     return {"status": "ok", "message": "Round 3 GraphRAG API — POST /compare, GET /results"}
 
 
 @app.get("/health")
 def health():
+    """Readiness check for hosting platforms."""
     return {"status": "ok"}

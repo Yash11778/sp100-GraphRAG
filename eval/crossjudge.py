@@ -34,6 +34,7 @@ from eval.judge import STRICT_JUDGE_PROMPT  # noqa: E402  (same rubric, verbatim
 
 
 def judge_with(model: str, prompt: str) -> str:
+    """Ask a different Gemini model to judge a stored answer."""
     from google import genai
     from google.genai import types
     global _client

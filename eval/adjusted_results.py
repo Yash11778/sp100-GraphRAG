@@ -41,6 +41,7 @@ RUNS = (1, 2, 3)
 
 
 def load() -> pd.DataFrame:
+    """Load the three evaluation runs into one table."""
     frames = []
     for i in RUNS:
         f = ROOT / f"eval/results/eval_run{i}.csv"
@@ -53,6 +54,7 @@ def load() -> pd.DataFrame:
 
 
 def table(df: pd.DataFrame, title: str) -> None:
+    """Print per-pipeline scores and token savings for a set of questions."""
     n_q = df.qid.nunique()
     print(f"\n{title}  ({n_q} questions x {len(RUNS)} runs)")
     print(f"  {'pipeline':11s} {'pass':>7s} {'graded':>7s} {'cit':>6s} "

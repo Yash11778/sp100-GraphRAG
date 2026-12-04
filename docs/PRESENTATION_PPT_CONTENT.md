@@ -318,6 +318,8 @@ documentation. Each phase ends in a concrete, checkable milestone.
   medical records, research corpora
 - **Future work:** cross-document temporal reasoning (Tier D), richer numeric
   second-hops, learned (vs regex) event extraction
+- **Deployed live:** dashboard on Vercel, API on Railway (Docker), RAG index
+  shipped via Git LFS, TigerGraph Savanna as the graph+vector+keyword backend
 
 **Detailed explanation / speaker notes:**
 To conclude: we set out to make GraphRAG retrieval *smaller, more precise, and
@@ -332,6 +334,11 @@ source documents rather than the answer key. The mechanisms are document-agnosti
 so the same architecture generalizes to other domains by changing only the
 extraction rules. Remaining hard problems — cross-document temporal reasoning and
 numeric multi-hop bridges — are measured, disclosed, and the natural next steps.
+The system isn't just a benchmark script — it's deployed as a public dashboard
+(Vercel frontend, Railway backend), which surfaced ordinary deployment
+gotchas (a gitignored FAISS index never reaching the build, credentials that
+don't travel with the code) that we fixed the same way we fixed everything
+else in this project: found, disclosed, corrected.
 
 ---
 

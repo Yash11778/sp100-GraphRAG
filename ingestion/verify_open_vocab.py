@@ -71,6 +71,7 @@ def resolve_ticker(entity: str) -> str | None:
 
 
 def load_tenks() -> dict:
+    """Return the 10-K text of each company, keyed by ticker."""
     index = json.loads((PARSED_DIR / "_index.json").read_text())
     return {r["ticker"]: json.loads((PARSED_DIR / f"{r['doc_id']}.json").read_text())["text"]
             for r in index if r["form"] == "10-K"}
@@ -84,13 +85,14 @@ def build_propernoun_test(texts: dict):
             (upper if w[0].isupper() else lower)[w.lower()] += 1
 
     def is_proper(tok: str) -> bool:
-        l = tok.lower()
-        return upper[l] >= MIN_CAPS and lower[l] <= upper[l] * MAX_LOWER_RATIO
+        word = tok.lower()
+        return upper[word] >= MIN_CAPS and lower[word] <= upper[word] * MAX_LOWER_RATIO
 
     return is_proper
 
 
 def orgs_near(text: str, cue: str, is_proper) -> set:
+    """Collect proper-noun names that appear near a cue phrase."""
     out = set()
     for m in re.finditer(cue, text, re.I):
         win = text[max(0, m.start() - WINDOW): m.end() + WINDOW]

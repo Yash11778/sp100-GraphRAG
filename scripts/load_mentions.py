@@ -17,6 +17,7 @@ GCSV = Path(__file__).parent.parent / "data" / "graph_csv"
 
 
 def v(x):
+    """Wrap a value in the format TigerGraph's upsert API expects."""
     return {"value": x}
 
 

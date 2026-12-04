@@ -39,6 +39,7 @@ ALL_PIPELINES = {"llm_only": pipeline1, "basic_rag": pipeline2, "graphrag": pipe
 
 
 def run(qa_file: Path, out_file: Path, pipelines: list[str]) -> None:
+    """Run every question through the pipelines, judge the answers and save a CSV."""
     qa = json.loads(qa_file.read_text())
     print(f"Loaded {len(qa)} questions from {qa_file.name}; pipelines={pipelines}")
 

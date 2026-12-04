@@ -27,6 +27,7 @@ EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 
 def chunk_doc(rec: dict) -> list[dict]:
+    """Split one filing into overlapping token windows."""
     toks = ENC.encode(rec["text"])
     step = CHUNK_TOKENS - OVERLAP
     out = []
@@ -53,6 +54,7 @@ def chunk_doc(rec: dict) -> list[dict]:
 
 
 def build_all_chunks() -> list[dict]:
+    """Chunk every parsed filing."""
     index = json.loads((PARSED_DIR / "_index.json").read_text())
     chunks = []
     for r in index:

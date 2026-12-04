@@ -18,6 +18,7 @@ KPMG = "KPMG LLP"
 
 
 def check(label, got, expected_str, expected_set):
+    """Print and return whether a query found every expected ticker."""
     got_s = set(got)
     exp = set(expected_set)
     ok = exp <= got_s   # every expected ticker present (extras noted, keys under-count)
